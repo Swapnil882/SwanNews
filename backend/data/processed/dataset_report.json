@@ -1,0 +1,112 @@
+{
+  "generated_at": "2026-12-30T19:35:40.405717+00:00",
+  "source": "LIAR Benchmark Dataset (William Yang Wang, ACL 2017)",
+  "parsing_mode": "14-column TSV with csv.QUOTE_NONE",
+  "deduplication_priority": "train -> valid -> test (exact normalized lowercase whitespace)",
+  "label_mapping": {
+    "credible (1)": [
+      "half-true",
+      "mostly-true",
+      "true"
+    ],
+    "misleading (0)": [
+      "barely-true",
+      "false",
+      "pants-fire"
+    ]
+  },
+  "splits": {
+    "train": {
+      "source_file": "data/liar_dataset/train.tsv",
+      "output_file": "data/processed/train.csv",
+      "raw_rows": 10269,
+      "skipped_bad_cols": 0,
+      "merge_markers_found": 0,
+      "nulls_or_invalid_dropped": 0,
+      "within_split_duplicates_removed": 17,
+      "cross_split_overlap_removed": 0,
+      "final_rows": 10252,
+      "label_distribution_binary": {
+        "credible": 5764,
+        "misleading": 4488
+      },
+      "label_distribution_6class": {
+        "true": 1681,
+        "mostly-true": 1965,
+        "half-true": 2118,
+        "barely-true": 1656,
+        "false": 1990,
+        "pants-fire": 842
+      }
+    },
+    "valid": {
+      "source_file": "data/liar_dataset/valid.tsv",
+      "output_file": "data/processed/valid.csv",
+      "raw_rows": 1284,
+      "skipped_bad_cols": 0,
+      "merge_markers_found": 0,
+      "nulls_or_invalid_dropped": 0,
+      "within_split_duplicates_removed": 0,
+      "cross_split_overlap_removed": 5,
+      "final_rows": 1279,
+      "label_distribution_binary": {
+        "credible": 667,
+        "misleading": 612
+      },
+      "label_distribution_6class": {
+        "true": 169,
+        "mostly-true": 250,
+        "half-true": 248,
+        "barely-true": 237,
+        "false": 259,
+        "pants-fire": 116
+      }
+    },
+    "test": {
+      "source_file": "data/liar_dataset/test.tsv",
+      "output_file": "data/processed/test.csv",
+      "raw_rows": 1283,
+      "skipped_bad_cols": 0,
+      "merge_markers_found": 0,
+      "nulls_or_invalid_dropped": 0,
+      "within_split_duplicates_removed": 0,
+      "cross_split_overlap_removed": 4,
+      "final_rows": 1279,
+      "label_distribution_binary": {
+        "credible": 725,
+        "misleading": 554
+      },
+      "label_distribution_6class": {
+        "true": 210,
+        "mostly-true": 249,
+        "half-true": 266,
+        "barely-true": 214,
+        "false": 248,
+        "pants-fire": 92
+      }
+    }
+  },
+  "totals": {
+    "raw_rows": 12836,
+    "final_rows": 12810,
+    "within_split_duplicates_removed": 17,
+    "cross_split_overlap_removed": 9,
+    "merge_markers_found": 0,
+    "nulls_or_invalid_dropped": 0,
+    "skipped_bad_cols": 0
+  },
+  "leakage_checks": {
+    "cross_split_overlap_after_cleaning": 0,
+    "merge_markers_after_cleaning": 0,
+    "null_statements_or_labels_after_cleaning": 0,
+    "target_leakage_note": "LIAR credit-history count columns are retained in CSVs for inspection only and strictly excluded from all production and benchmark models."
+  },
+  "legacy_issues_fixed": [
+    "Rebuilt train/valid/test CSVs cleanly from raw 14-column LIAR TSV files using csv.QUOTE_NONE.",
+    "Eliminated git merge-conflict marker present in legacy valid.csv.",
+    "Removed duplicated rows present in legacy valid.csv (2,572 lines) and test.csv (2,568 lines).",
+    "Deduplicated exact normalized statements across splits prioritizing train -> valid -> test to prevent train/test leakage.",
+    "Preserved original 6-class labels and metadata columns alongside clean binary labels.",
+    "Excluded LIAR speaker credit-history count columns from all ML models to prevent target leakage."
+  ]
+}

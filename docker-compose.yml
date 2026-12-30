@@ -1,0 +1,27 @@
+# Optional local PostgreSQL service for SwanNews.
+# If you already have PostgreSQL 18 installed locally (e.g., Windows service
+# `postgresql-x64-18` on 127.0.0.1:5432), you can connect directly via
+# backend/.env without running Docker.
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: swannews-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-swannews}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-swannews}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - swannews_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-swannews}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  swannews_pgdata:

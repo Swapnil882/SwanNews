@@ -1,0 +1,414 @@
+{
+  "active_model": "LogisticRegression",
+  "model_card": {
+    "name": "LogisticRegression",
+    "version": "2.0.0",
+    "trained_at": "2026-12-30T19:41:56.742034+00:00",
+    "task": "binary_credibility_classification",
+    "dataset": "LIAR Benchmark Dataset (cleaned & deduplicated)",
+    "classes": {
+      "0": "misleading",
+      "1": "credible"
+    },
+    "features": "Text-only TF-IDF FeatureUnion: word (1-3 n-grams, max 60k) + char_wb (3-5 n-grams, max 40k), sublinear_tf=True",
+    "train_serve_skew": "None \u2014 model consumes raw text only and requires no PolitiFact speaker metadata.",
+    "selection_criterion": "Well-calibrated (valid brier_score <= 0.24), then highest validation macro_f1, ROC-AUC, and lowest Brier score. Test set held out.",
+    "calibration_note": "Probabilities reflect linguistic patterns in short political claims and are combined with live RAG evidence and LLM verification in the full pipeline.",
+    "limitations": [
+      "Text-only models cannot verify real-world factual truth, dates, or numerical statistics without external evidence.",
+      "Trained primarily on short U.S. political statements from PolitiFact (LIAR, 2017); domain shift applies to international or long-form journalism.",
+      "Expect realistic benchmark scores (~0.60-0.66 macro F1 / ~0.65-0.70 ROC-AUC) on clean text-only LIAR; unusually high scores in legacy repos typically indicate leakage or duplicated rows."
+    ]
+  },
+  "dataset_report": {
+    "generated_at": "2026-12-30T19:35:40.405717+00:00",
+    "source": "LIAR Benchmark Dataset (William Yang Wang, ACL 2017)",
+    "parsing_mode": "14-column TSV with csv.QUOTE_NONE",
+    "deduplication_priority": "train -> valid -> test (exact normalized lowercase whitespace)",
+    "label_mapping": {
+      "credible (1)": [
+        "half-true",
+        "mostly-true",
+        "true"
+      ],
+      "misleading (0)": [
+        "barely-true",
+        "false",
+        "pants-fire"
+      ]
+    },
+    "splits": {
+      "train": {
+        "source_file": "data/liar_dataset/train.tsv",
+        "output_file": "data/processed/train.csv",
+        "raw_rows": 10269,
+        "skipped_bad_cols": 0,
+        "merge_markers_found": 0,
+        "nulls_or_invalid_dropped": 0,
+        "within_split_duplicates_removed": 17,
+        "cross_split_overlap_removed": 0,
+        "final_rows": 10252,
+        "label_distribution_binary": {
+          "credible": 5764,
+          "misleading": 4488
+        },
+        "label_distribution_6class": {
+          "true": 1681,
+          "mostly-true": 1965,
+          "half-true": 2118,
+          "barely-true": 1656,
+          "false": 1990,
+          "pants-fire": 842
+        }
+      },
+      "valid": {
+        "source_file": "data/liar_dataset/valid.tsv",
+        "output_file": "data/processed/valid.csv",
+        "raw_rows": 1284,
+        "skipped_bad_cols": 0,
+        "merge_markers_found": 0,
+        "nulls_or_invalid_dropped": 0,
+        "within_split_duplicates_removed": 0,
+        "cross_split_overlap_removed": 5,
+        "final_rows": 1279,
+        "label_distribution_binary": {
+          "credible": 667,
+          "misleading": 612
+        },
+        "label_distribution_6class": {
+          "true": 169,
+          "mostly-true": 250,
+          "half-true": 248,
+          "barely-true": 237,
+          "false": 259,
+          "pants-fire": 116
+        }
+      },
+      "test": {
+        "source_file": "data/liar_dataset/test.tsv",
+        "output_file": "data/processed/test.csv",
+        "raw_rows": 1283,
+        "skipped_bad_cols": 0,
+        "merge_markers_found": 0,
+        "nulls_or_invalid_dropped": 0,
+        "within_split_duplicates_removed": 0,
+        "cross_split_overlap_removed": 4,
+        "final_rows": 1279,
+        "label_distribution_binary": {
+          "credible": 725,
+          "misleading": 554
+        },
+        "label_distribution_6class": {
+          "true": 210,
+          "mostly-true": 249,
+          "half-true": 266,
+          "barely-true": 214,
+          "false": 248,
+          "pants-fire": 92
+        }
+      }
+    },
+    "totals": {
+      "raw_rows": 12836,
+      "final_rows": 12810,
+      "within_split_duplicates_removed": 17,
+      "cross_split_overlap_removed": 9,
+      "merge_markers_found": 0,
+      "nulls_or_invalid_dropped": 0,
+      "skipped_bad_cols": 0
+    },
+    "leakage_checks": {
+      "cross_split_overlap_after_cleaning": 0,
+      "merge_markers_after_cleaning": 0,
+      "null_statements_or_labels_after_cleaning": 0,
+      "target_leakage_note": "LIAR credit-history count columns are retained in CSVs for inspection only and strictly excluded from all production and benchmark models."
+    },
+    "legacy_issues_fixed": [
+      "Rebuilt train/valid/test CSVs cleanly from raw 14-column LIAR TSV files using csv.QUOTE_NONE.",
+      "Eliminated git merge-conflict marker present in legacy valid.csv.",
+      "Removed duplicated rows present in legacy valid.csv (2,572 lines) and test.csv (2,568 lines).",
+      "Deduplicated exact normalized statements across splits prioritizing train -> valid -> test to prevent train/test leakage.",
+      "Preserved original 6-class labels and metadata columns alongside clean binary labels.",
+      "Excluded LIAR speaker credit-history count columns from all ML models to prevent target leakage."
+    ]
+  },
+  "benchmarks": [
+    {
+      "name": "LogisticRegression",
+      "description": "L2-regularized Logistic Regression over word (1-3) + char_wb (3-5) TF-IDF features.",
+      "is_active": true,
+      "valid_metrics": {
+        "accuracy": 0.6224,
+        "precision": 0.6159,
+        "recall": 0.7331,
+        "binary_f1": 0.6694,
+        "macro_f1": 0.6146,
+        "roc_auc": 0.6779,
+        "brier_score": 0.227
+      },
+      "test_metrics": {
+        "accuracy": 0.6294,
+        "precision": 0.6475,
+        "recall": 0.76,
+        "binary_f1": 0.6992,
+        "macro_f1": 0.6083,
+        "roc_auc": 0.6674,
+        "brier_score": 0.2256
+      },
+      "confusion_matrix": [
+        [
+          254,
+          300
+        ],
+        [
+          174,
+          551
+        ]
+      ],
+      "train_time_seconds": 9.41
+    },
+    {
+      "name": "CalibratedSoftVotingEnsemble",
+      "description": "Soft-voting ensemble combining calibrated probabilities from the top 3 validation models: MultinomialNB, LogisticRegression, CalibratedLinearSVC.",
+      "members": [
+        "MultinomialNB",
+        "LogisticRegression",
+        "CalibratedLinearSVC"
+      ],
+      "is_active": false,
+      "valid_metrics": {
+        "accuracy": 0.6177,
+        "precision": 0.6045,
+        "recall": 0.7721,
+        "binary_f1": 0.6781,
+        "macro_f1": 0.6037,
+        "roc_auc": 0.6797,
+        "brier_score": 0.2265
+      },
+      "test_metrics": {
+        "accuracy": 0.6216,
+        "precision": 0.6323,
+        "recall": 0.7945,
+        "binary_f1": 0.7042,
+        "macro_f1": 0.5896,
+        "roc_auc": 0.6688,
+        "brier_score": 0.2245
+      },
+      "confusion_matrix": [
+        [
+          219,
+          335
+        ],
+        [
+          149,
+          576
+        ]
+      ],
+      "train_time_seconds": 13.4
+    },
+    {
+      "name": "CalibratedLinearSVC",
+      "description": "LinearSVC calibrated with 5-fold Platt scaling (sigmoid) for reliable probability estimates.",
+      "is_active": false,
+      "valid_metrics": {
+        "accuracy": 0.6145,
+        "precision": 0.598,
+        "recall": 0.7961,
+        "binary_f1": 0.683,
+        "macro_f1": 0.5957,
+        "roc_auc": 0.6661,
+        "brier_score": 0.2302
+      },
+      "test_metrics": {
+        "accuracy": 0.6138,
+        "precision": 0.6233,
+        "recall": 0.8055,
+        "binary_f1": 0.7028,
+        "macro_f1": 0.5757,
+        "roc_auc": 0.6562,
+        "brier_score": 0.2278
+      },
+      "confusion_matrix": [
+        [
+          201,
+          353
+        ],
+        [
+          141,
+          584
+        ]
+      ],
+      "train_time_seconds": 9.55
+    },
+    {
+      "name": "RandomForest",
+      "description": "Depth-regularized Random Forest ensemble (200 trees, max_depth=24, min_samples_leaf=3).",
+      "is_active": false,
+      "valid_metrics": {
+        "accuracy": 0.6059,
+        "precision": 0.5777,
+        "recall": 0.9085,
+        "binary_f1": 0.7063,
+        "macro_f1": 0.5539,
+        "roc_auc": 0.68,
+        "brier_score": 0.2332
+      },
+      "test_metrics": {
+        "accuracy": 0.6013,
+        "precision": 0.6002,
+        "recall": 0.8883,
+        "binary_f1": 0.7164,
+        "macro_f1": 0.5226,
+        "roc_auc": 0.6395,
+        "brier_score": 0.2333
+      },
+      "confusion_matrix": [
+        [
+          125,
+          429
+        ],
+        [
+          81,
+          644
+        ]
+      ],
+      "train_time_seconds": 15.02
+    },
+    {
+      "name": "MultinomialNB",
+      "description": "Smoothed Multinomial Naive Bayes baseline (alpha=0.5) on non-negative TF-IDF weights.",
+      "is_active": false,
+      "valid_metrics": {
+        "accuracy": 0.6286,
+        "precision": 0.6197,
+        "recall": 0.7451,
+        "binary_f1": 0.6767,
+        "macro_f1": 0.6202,
+        "roc_auc": 0.6772,
+        "brier_score": 0.2593
+      },
+      "test_metrics": {
+        "accuracy": 0.6278,
+        "precision": 0.6453,
+        "recall": 0.7628,
+        "binary_f1": 0.6991,
+        "macro_f1": 0.6057,
+        "roc_auc": 0.6704,
+        "brier_score": 0.2567
+      },
+      "confusion_matrix": [
+        [
+          250,
+          304
+        ],
+        [
+          172,
+          553
+        ]
+      ],
+      "train_time_seconds": 8.14
+    },
+    {
+      "name": "SGDModifiedHuber",
+      "description": "Regularized linear SGD classifier using modified Huber loss for smooth probability outputs.",
+      "is_active": false,
+      "valid_metrics": {
+        "accuracy": 0.5919,
+        "precision": 0.5995,
+        "recall": 0.6552,
+        "binary_f1": 0.6261,
+        "macro_f1": 0.5884,
+        "roc_auc": 0.6445,
+        "brier_score": 0.2647
+      },
+      "test_metrics": {
+        "accuracy": 0.595,
+        "precision": 0.6322,
+        "recall": 0.6828,
+        "binary_f1": 0.6565,
+        "macro_f1": 0.5816,
+        "roc_auc": 0.6318,
+        "brier_score": 0.2646
+      },
+      "confusion_matrix": [
+        [
+          266,
+          288
+        ],
+        [
+          230,
+          495
+        ]
+      ],
+      "train_time_seconds": 14.91
+    }
+  ],
+  "metadata_benchmark": {
+    "name": "Metadata-Augmented LogisticRegression (Non-Production Reference)",
+    "purpose": "Informative benchmark using statement plus LIAR speaker/party/subject/job/state/context metadata (credit-history counts excluded). Not deployed to avoid train/serve skew on live scraped news articles where PolitiFact speaker metadata is unavailable.",
+    "features_used": [
+      "statement",
+      "subject",
+      "speaker",
+      "job_title",
+      "state",
+      "party",
+      "context"
+    ],
+    "valid_metrics": {
+      "accuracy": 0.6396,
+      "precision": 0.6265,
+      "recall": 0.7646,
+      "binary_f1": 0.6887,
+      "macro_f1": 0.6303,
+      "roc_auc": 0.7024,
+      "brier_score": 0.2186
+    },
+    "test_metrics": {
+      "accuracy": 0.6755,
+      "precision": 0.679,
+      "recall": 0.811,
+      "binary_f1": 0.7392,
+      "macro_f1": 0.655,
+      "roc_auc": 0.7122,
+      "brier_score": 0.2121
+    },
+    "confusion_matrix": [
+      [
+        276,
+        278
+      ],
+      [
+        137,
+        588
+      ]
+    ],
+    "train_time_seconds": 4.26
+  },
+  "legacy_comparison": {
+    "issues_fixed": [
+      "Rebuilt train/valid/test CSVs cleanly from raw 14-column LIAR TSV files using csv.QUOTE_NONE.",
+      "Eliminated git merge-conflict marker present in legacy valid.csv.",
+      "Removed duplicated rows present in legacy valid.csv (2,572 lines) and test.csv (2,568 lines).",
+      "Deduplicated exact normalized statements across splits prioritizing train -> valid -> test to prevent train/test leakage.",
+      "Preserved original 6-class labels and metadata columns alongside clean binary labels.",
+      "Excluded LIAR speaker credit-history count columns from all ML models to prevent target leakage."
+    ],
+    "legacy_artifacts_removed": [
+      "final_model.sav",
+      "model.pkl",
+      "train.csv",
+      "valid.csv",
+      "test.csv",
+      "my_model"
+    ],
+    "note": "The legacy codebase trained uncalibrated Bag-of-Words classifiers (LogisticRegression saved as final_model.sav) on corrupted CSV exports where valid.csv contained a git merge-conflict marker and duplicated rows (valid.csv: 2,572 lines; test.csv: 2,568 lines vs ~1,284/~1,267 raw TSV rows). This v2 pipeline rebuilds cleanly from raw TSVs, deduplicates across splits, benchmarks calibrated text-only pipelines with Brier/ROC-AUC/Macro-F1, and eliminates legacy sklearn incompatibilities."
+  },
+  "notes": [
+    "Active production model 'LogisticRegression' was selected strictly on validation metrics (calibrated valid brier_score=0.2270, roc_auc=0.6779, macro_f1=0.6146).",
+    "Raw MultinomialNB achieved slightly higher uncalibrated valid macro_f1 (0.6202) but poor probability calibration (brier_score > 0.25); it is Platt-calibrated inside the soft-voting ensemble.",
+    "Held-out test performance: accuracy=0.6294, macro_f1=0.6083, roc_auc=0.6674, brier_score=0.2256.",
+    "All production candidates are text-only to guarantee zero train/serve skew with live scraped news.",
+    "For reference, adding LIAR metadata (without credit-history counts) achieves test_macro_f1=0.6550 and test_roc_auc=0.7122."
+  ]
+}
